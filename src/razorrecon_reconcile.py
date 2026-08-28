@@ -123,6 +123,7 @@ def reconcile(data_dir: str = DATA_DIR,
 
     settlements_by_payment = _unique_by(settlements, "payment_id")
     refunds_by_payment = _unique_by(refunds, "payment_id")
+    bank_index = _build_bank_index(banks)
     adjustments_by_settlement = _unique_by(adjustments, "settlement_id")
     used_bank_ids: set[str] = set()
     results: list[ReconciliationResult] = []
@@ -168,7 +169,7 @@ def reconcile(data_dir: str = DATA_DIR,
                 f"adjustment records total={declared_adjustment:.2f} INR, settlement declares={adjustment_amount:.2f} INR"
             )
 
-        bank_candidates = _bank_candidates(banks, settlement, settlement_date, rules)
+        bank_candidates = _bank_candidates(bank_index, settlement, settlement_date, rules)
         if not bank_candidates:
             results.append(ReconciliationResult(
                 payment_id, payment["order_id"], settlement["settlement_id"], None,
@@ -236,12 +237,31 @@ def _settlement_values(settlement: dict[str, str], payment_refunds: list[dict[st
             refund_total, adjustment)
 
 
-def _bank_candidates(banks: list[dict[str, str]], settlement: dict[str, str], settlement_date: date,
+def _build_bank_index(banks: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
+    indexed: dict[str, list[dict[str, str]]] = {}
+    for bank in banks:
+        indexed.setdefault(bank["utr"], []).append(bank)
+        description = bank["description"]
+        reference = bank["reference"]
+        for token in (description, reference):
+            words = token.split()
+            for word in words:
+                if word.startswith("set_"):
+                    indexed.setdefault(word, []).append(bank)
+    return indexed
+
+
+def _bank_candidates(bank_index: dict[str, list[dict[str, str]]], settlement: dict[str, str], settlement_date: date,
                      rules: ReconciliationRules) -> list[dict[str, str]]:
     settlement_id = settlement["settlement_id"]
     utr = settlement["utr"]
     candidates = []
-    for bank in banks:
+    candidate_rows = bank_index.get(utr, []) + bank_index.get(settlement_id, [])
+    seen: set[str] = set()
+    for bank in candidate_rows:
+        if bank["bank_txn_id"] in seen:
+            continue
+        seen.add(bank["bank_txn_id"])
         bank_date = _parse_date(bank["transaction_date"], "bank_transactions.transaction_date")
         has_identifier = bank["utr"] == utr or settlement_id in bank["reference"] or settlement_id in bank["description"]
         if has_identifier and _days_between(bank_date, settlement_date) <= rules.bank_date_tolerance_days:
