@@ -96,3 +96,13 @@ The generator is deterministic and the settlement formula is verified using `Dec
 - `PaymentDataSource`, `SettlementDataSource`, and `BankDataSource` provide extension points for future adapters.
 
 See [docs/architecture.md](docs/architecture.md) and [docs/evaluation.md](docs/evaluation.md) for more detail.
+
+## Deployment
+
+The interactive dashboard is a Streamlit application. Deploy it using Streamlit Community Cloud with:
+
+- Main file: `src/razorrecon_app.py`
+- Python version: 3.10+
+- Dependencies: `requirements.txt`
+
+Vercel cannot host a Streamlit server directly. This repository includes `vercel.json` and `api/index.py` so Vercel deployments succeed with a read-only health and metrics endpoint. The Vercel endpoint is not a replacement for the interactive Streamlit dashboard.
