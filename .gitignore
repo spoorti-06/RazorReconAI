@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.cache/
+.streamlit/
+.DS_Store
+
+# Ignore only regenerable binaries and logs; keep the data and knowledge base visible
+data/*.npy
+data/*.log
+data/audit.jsonl
+data/reviews.json
+data/real/

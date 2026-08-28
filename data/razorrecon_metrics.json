@@ -1,0 +1,47 @@
+{
+  "records": 5000,
+  "reconciliation_accuracy": 1.0,
+  "automatic_match_rate": 0.25,
+  "exception_detection_accuracy": 1.0,
+  "false_match_rate": 0.0,
+  "false_exception_rate": 0.0,
+  "human_review_rate": 0.75,
+  "processing_seconds": 128.699,
+  "throughput_records_per_second": 38.85,
+  "confusion_matrix": {
+    "MATCHED": {
+      "MATCHED": 1250
+    },
+    "AMOUNT_MISMATCH": {
+      "AMOUNT_MISMATCH": 417
+    },
+    "MISSING_SETTLEMENT": {
+      "MISSING_SETTLEMENT": 417
+    },
+    "MISSING_BANK_ENTRY": {
+      "MISSING_BANK_ENTRY": 417
+    },
+    "DUPLICATE": {
+      "DUPLICATE": 834
+    },
+    "DATE_MISMATCH": {
+      "DATE_MISMATCH": 417
+    },
+    "UNRESOLVED": {
+      "UNRESOLVED": 832
+    },
+    "PARTIAL_SETTLEMENT": {
+      "PARTIAL_SETTLEMENT": 416
+    }
+  },
+  "status_counts": {
+    "MATCHED": 1250,
+    "AMOUNT_MISMATCH": 417,
+    "MISSING_SETTLEMENT": 417,
+    "MISSING_BANK_ENTRY": 417,
+    "DUPLICATE": 834,
+    "DATE_MISMATCH": 417,
+    "UNRESOLVED": 832,
+    "PARTIAL_SETTLEMENT": 416
+  }
+}
